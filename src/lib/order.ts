@@ -54,7 +54,9 @@ export function buildOrder(req: CheckoutRequest, data: ShopData, opts: { id: str
   const email = text(req.email, 200).toLowerCase();
   const phone = text(req.phone, 40);
   if (!name || !email.includes('@') || !phone) return { ok: false, error: 'Fill in your name, email and phone.' };
-  const fulfillment: Fulfillment = req.fulfillment === 'ship' ? 'ship' : 'pickup';
+  // Shipping only: in-store pickup was stopped.
+  if (req.fulfillment !== 'ship') return { ok: false, error: 'We only ship orders. Refresh the page and check out again.' };
+  const fulfillment: Fulfillment = 'ship';
 
   const { settings } = data;
   const t = priceCart(cart, data, settings, fulfillment);
@@ -67,7 +69,7 @@ export function buildOrder(req: CheckoutRequest, data: ShopData, opts: { id: str
 
   let address: Order['address'];
   if (fulfillment === 'ship') {
-    if (t.shippingBlockedBy.length) return { ok: false, error: `${t.shippingBlockedBy.join(' and ')} can’t be shipped. Choose pickup instead.` };
+    if (t.shippingBlockedBy.length) return { ok: false, error: `${t.shippingBlockedBy.join(' and ')} can’t be shipped. Remove them from your cart to check out.` };
     const a = req.address;
     address = { street: text(a?.street, 200), city: text(a?.city, 100), state: text(a?.state, 2).toUpperCase(), zip: text(a?.zip, 10) };
     if (!address.street || !address.city || address.state.length !== 2 || !/^\d{5}(-\d{4})?$/.test(address.zip)) {

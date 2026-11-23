@@ -10,7 +10,7 @@ const settings = {
   minOrder: 0,
   lowStockUnits: 3,
   lowStockGrams: 14,
-  shippingAllowed: { flower: true, vapes: false },
+  shippingAllowed: { flower: true, vapes: true },
 } as Settings;
 
 const pod = { id: 'pod', lineId: 'pods', name: 'Cool Mint', price: 20, status: 'in', stock: 5 } as Product;
@@ -26,7 +26,8 @@ const data: ShopData = {
 };
 const req = (over: Partial<CheckoutRequest> = {}): CheckoutRequest => ({
   cart: [{ key: 'pod', productId: 'pod', qty: 2 }],
-  fulfillment: 'pickup',
+  fulfillment: 'ship',
+  address: { street: '1 Main', city: 'Tyler', state: 'tx', zip: '75701' },
   name: 'Ann Lee',
   email: 'ANN@x.com ',
   phone: '555',
@@ -39,14 +40,14 @@ describe('buildOrder', () => {
   it('prices from shop data, with deals and tax', () => {
     const r = buildOrder(req(), data, opts);
     if (!r.ok) throw new Error(r.error);
-    expect(r.order).toMatchObject({ subtotal: 40, dealSavings: 5, tax: 2.89, total: 37.89, email: 'ann@x.com', status: 'new' });
+    expect(r.order).toMatchObject({ subtotal: 40, dealSavings: 5, tax: 2.89, shipping: 10, total: 47.89, email: 'ann@x.com', status: 'new' });
     expect(r.order.items[0]).toMatchObject({ name: 'Cool Mint', lineName: 'Foger Pods 30K', qty: 2, unitPrice: 20 });
     expect([...r.needed]).toEqual([['pod', 2]]);
   });
   it('ignores any price or total sent by the browser', () => {
     const sneaky = { ...req(), total: 0.01, cart: [{ key: 'pod', productId: 'pod', qty: 1, price: 0 }] } as unknown as CheckoutRequest;
     const r = buildOrder(sneaky, data, opts);
-    expect(r.ok && r.order.total).toBe(21.65);
+    expect(r.ok && r.order.total).toBe(31.65);
   });
   it('refuses more than is in stock, sold-out items, and bad carts', () => {
     expect(buildOrder(req({ cart: [{ key: 'pod', productId: 'pod', qty: 6 }] }), data, opts).ok).toBe(false);
@@ -57,11 +58,13 @@ describe('buildOrder', () => {
     expect(cleanCart([{ productId: 'bud', size: '2g', qty: 1 }])).toBeNull();
     expect(cleanCart([])).toBeNull();
   });
-  it('only ships what may be shipped, to a full address', () => {
-    expect(buildOrder(req({ fulfillment: 'ship' }), data, opts)).toMatchObject({ ok: false, error: expect.stringContaining('Vapes') });
-    const flowerShip = req({ fulfillment: 'ship', cart: [{ key: 'bud|3.5g', productId: 'bud', size: '3.5g', qty: 1 }] });
-    expect(buildOrder(flowerShip, data, opts).ok).toBe(false);
-    const r = buildOrder({ ...flowerShip, address: { street: '1 Main', city: 'Tyler', state: 'tx', zip: '75701' } }, data, opts);
+  it('ships only, what may be shipped, to a full address', () => {
+    expect(buildOrder(req({ fulfillment: 'pickup' }), data, opts)).toMatchObject({ ok: false, error: expect.stringContaining('only ship') });
+    const noVapes = { ...data, settings: { ...settings, shippingAllowed: { flower: true, vapes: false } } };
+    expect(buildOrder(req(), noVapes, opts)).toMatchObject({ ok: false, error: expect.stringContaining('Vapes') });
+    const flowerShip = req({ cart: [{ key: 'bud|3.5g', productId: 'bud', size: '3.5g', qty: 1 }] });
+    expect(buildOrder({ ...flowerShip, address: undefined }, data, opts).ok).toBe(false);
+    const r = buildOrder(flowerShip, data, opts);
     expect(r.ok && r.order).toMatchObject({ shipping: 10, address: { state: 'TX' }, total: 42.48 });
   });
   it('needs name, email and phone', () => {

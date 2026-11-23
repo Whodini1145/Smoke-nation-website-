@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { getDB, uid, updateDB, useCart, useDB, useSession, USE_FIREBASE } from '../data/store';
 import type { Fulfillment, Order } from '../data/types';
@@ -17,7 +17,6 @@ export default function Checkout() {
   const nav = useNavigate();
   const me = db.customers.find((c) => c.id === session.customerId);
 
-  const [chosen, setFulfillment] = useState<Fulfillment>('pickup');
   const [form, setForm] = useState({
     name: me?.name ?? '',
     email: me?.email ?? '',
@@ -32,6 +31,7 @@ export default function Checkout() {
   const [ageOk, setAgeOk] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const placed = useRef(false);
   // Once their ID is accepted, a declined card can be retried without redoing the ID check.
   const [ageCheckId, setAgeCheckId] = useState('');
 
@@ -41,10 +41,11 @@ export default function Checkout() {
     preloadAgeCheck();
   }, []);
 
-  const shipBlocked = priceCart(cart, db, db.settings).shippingBlockedBy.length > 0;
-  const fulfillment: Fulfillment = shipBlocked ? 'pickup' : chosen;
+  // Orders are shipped only (no in-store pickup).
+  const fulfillment: Fulfillment = 'ship';
   const t = priceCart(cart, db, db.settings, fulfillment);
-  if (!t.lines.length) return <Navigate to="/cart" replace />;
+  // After paying, the cart empties; don't send them to the "cart is empty" page.
+  if (!t.lines.length && !placed.current) return <Navigate to="/cart" replace />;
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm({ ...form, [k]: e.target.value });
 
@@ -57,13 +58,14 @@ export default function Checkout() {
   const setCardField = (k: keyof typeof card) => (e: React.ChangeEvent<HTMLInputElement>) => setCard({ ...card, [k]: FORMAT[k](e.target.value) });
 
   function done(order: Order) {
+    placed.current = true;
     try {
       sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify(order));
     } catch {
       /* private mode: the confirmation page still gets the order below */
     }
-    clearCart();
     nav(`/order/${order.id}`, { replace: true, state: { order } });
+    clearCart();
   }
 
   async function placeOrder(e: FormEvent) {
@@ -132,31 +134,9 @@ export default function Checkout() {
       <h1 className="h-display">Check out</h1>
       <form className="checkout" onSubmit={placeOrder}>
         <div className="checkout-main">
-          <fieldset className="choice">
-            <legend className="h-section">How do you want it?</legend>
-            <label className={`choice-card${fulfillment === 'pickup' ? ' is-on' : ''}`}>
-              <input type="radio" name="f" checked={fulfillment === 'pickup'} onChange={() => setFulfillment('pickup')} />
-              <span className="choice-title">Pick up at the shop</span>
-              <span className="choice-sub">
-                {db.settings.address}, {db.settings.city}. Free.
-              </span>
-            </label>
-            <label className={`choice-card${fulfillment === 'ship' ? ' is-on' : ''}${shipBlocked ? ' is-disabled' : ''}`}>
-              <input type="radio" name="f" checked={fulfillment === 'ship'} disabled={shipBlocked} onChange={() => setFulfillment('ship')} />
-              <span className="choice-title">Ship it to me</span>
-              <span className="choice-sub">
-                {shipBlocked
-                  ? `${t.shippingBlockedBy.join(' and ')} can't be shipped. Choose pickup, or remove ${t.shippingBlockedBy.length > 1 ? 'them' : 'those items'} to ship.`
-                  : db.settings.freeShippingOver > 0
-                    ? `${money(db.settings.shippingFee)}, free over ${money(db.settings.freeShippingOver)}.`
-                    : `${money(db.settings.shippingFee)} flat rate.`}
-              </span>
-            </label>
-          </fieldset>
-
-          {fulfillment === 'pickup' && (
+          {t.shippingBlockedBy.length > 0 && (
             <p className="notice">
-              Pickup orders are paid online now. Bring a valid photo ID showing you're 21 or older when you pick up. We'll have it ready during store hours.
+              {t.shippingBlockedBy.join(' and ')} can't be shipped. <Link to="/cart">Remove {t.shippingBlockedBy.length > 1 ? 'them' : 'those items'} from your cart</Link> to check out.
             </p>
           )}
 
@@ -172,13 +152,18 @@ export default function Checkout() {
             </label>
             <label>
               Phone
-              <input required type="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} placeholder="So we can text when it's ready" />
+              <input required type="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} placeholder="In case we need to reach you" />
             </label>
           </fieldset>
 
-          {fulfillment === 'ship' && (
+          {(
             <fieldset className="fields">
               <legend className="h-section">Ship to</legend>
+              <p className="fine">
+                {db.settings.freeShippingOver > 0
+                  ? `Shipping is ${money(db.settings.shippingFee)}, free over ${money(db.settings.freeShippingOver)}.`
+                  : `Shipping is ${money(db.settings.shippingFee)} flat rate.`}
+              </p>
               <label>
                 Street address
                 <input required autoComplete="street-address" value={form.street} onChange={set('street')} />
@@ -238,7 +223,7 @@ export default function Checkout() {
             </label>
             <label className="check">
               <input type="checkbox" checked={ageOk} onChange={(e) => setAgeOk(e.target.checked)} />
-              <span>I'm 21 or older and will show a valid ID at {fulfillment === 'pickup' ? 'pickup' : 'delivery'}.</span>
+              <span>I'm 21 or older. Someone 21 or older will show a valid ID and sign for the delivery.</span>
             </label>
           </fieldset>
           {!me && (

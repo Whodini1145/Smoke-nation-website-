@@ -855,6 +855,7 @@ main { outline: none; min-height: 60vh; }
 .choice-title { font-weight: 800; font-size: 1.05rem; }
 .choice-sub { color: var(--ink-2); font-size: 0.92rem; }
 .notice { margin: 0; padding: 14px 16px; border-radius: 14px; background: #fff7df; border: 1px solid #f3dc9b; color: #5a4300; font-weight: 600; }
+.notice-ok { background: #e6f6ec; border-color: #9fd6b3; color: #14532d; font-size: 1.05rem; }
 .notice-quiet { background: var(--smoke); border-color: var(--line); color: var(--ink-2); font-weight: 500; }
 
 .fields { border: 0; padding: 0; margin: 0; display: grid; gap: 14px; }

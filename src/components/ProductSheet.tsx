@@ -32,7 +32,9 @@ export function ProductSheet({ product, onClose }: { product: Product | null; on
   const deals = isFlower ? [] : dealsFor(product.id, db.deals);
   const out = product.status === 'out';
   const room = maxAddable(product, isFlower ? size : undefined, cart);
-  const canAdd = !out && now !== undefined && (!isFlower || !!size) && room >= qty;
+  // Orders are shipped only, so categories that can't ship can't go in the cart.
+  const storeOnly = !db.settings.shippingAllowed[line.category];
+  const canAdd = !storeOnly && !out && now !== undefined && (!isFlower || !!size) && room >= qty;
 
   function add() {
     if (!product || !canAdd) return;
@@ -88,7 +90,7 @@ export function ProductSheet({ product, onClose }: { product: Product | null; on
               </button>
             </div>
             <button type="button" className="btn btn-primary btn-grow" onClick={add} disabled={!canAdd}>
-              {out ? 'Sold out' : now === undefined ? 'Price coming soon' : (
+              {storeOnly ? 'In store only' : out ? 'Sold out' : now === undefined ? 'Price coming soon' : (
                 <>
                   Add to cart <span className="btn-price">{reg !== undefined && now < reg && <s>{money(reg * qty)}</s>} {money(now * qty)}</span>
                 </>

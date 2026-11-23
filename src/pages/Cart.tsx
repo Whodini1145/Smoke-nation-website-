@@ -63,7 +63,7 @@ export function Summary({ t, showShipping }: { t: CartTotals; showShipping?: boo
 export default function Cart() {
   const db = useDB();
   const cart = useCart();
-  const t = priceCart(cart, db, db.settings, 'pickup');
+  const t = priceCart(cart, db, db.settings, 'ship');
   const unavailable = cart.filter((c) => !t.lines.some((l) => l.line.key === c.key));
   const nudges = dealNudges(t, db);
 
@@ -129,7 +129,7 @@ export default function Cart() {
               </p>
             ))}
             <Summary t={t} />
-            <p className="fine">Tax shown for pickup. Shipping, if you choose it, is added at checkout.</p>
+            {t.shippingBlockedBy.length > 0 && <p className="notice">{t.shippingBlockedBy.join(' and ')} can't be shipped. Remove them to check out.</p>}
             <Link to="/checkout" className={`btn btn-primary btn-block${t.lines.length ? '' : ' is-disabled'}`} aria-disabled={!t.lines.length}>
               Check out
             </Link>

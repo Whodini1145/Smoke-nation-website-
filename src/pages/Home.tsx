@@ -125,7 +125,7 @@ export default function Home() {
 
       </div>
 
-      <Tape items={['Order online, pick up on Pine St', 'We price match with a receipt', 'Open 7 days a week', 'Foger and Geek Bar in stock', '21+ with valid ID']} />
+      <Tape items={['Order online, shipped to your door', 'We price match with a receipt', 'Open 7 days a week', 'Foger and Geek Bar in stock', '21+ with valid ID']} />
 
       <div className="wrap">
         <section className="section">

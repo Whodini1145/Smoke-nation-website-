@@ -133,7 +133,7 @@ export default function SettingsTab() {
             <input type="checkbox" checked={s.shippingAllowed.vapes} onChange={(e) => set({ shippingAllowed: { ...s.shippingAllowed, vapes: e.target.checked } })} />
             <span>Vapes can be shipped</span>
           </label>
-          <p className="fine">Unchecked categories are pickup only. Check federal (PACT Act) and carrier rules before turning vape shipping on.</p>
+          <p className="fine">Unchecked categories can't be ordered online (orders are shipped only). Check federal (PACT Act) and carrier rules before turning vape shipping on.</p>
         </fieldset>
       </section>
 

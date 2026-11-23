@@ -8,7 +8,7 @@
 
 export type AgeCheckResult = 'passed' | 'failed' | 'not_connected';
 
-/** The popup is on. Set false to go back to checking ID only at pickup (then redeploy functions too). */
+/** The popup is on. Set false to turn it off (then redeploy functions too). */
 export const AGE_CHECK_CONNECTED = true;
 
 const KEYS: Record<string, string> = {

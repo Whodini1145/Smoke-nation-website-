@@ -10,7 +10,7 @@ import { addToCart } from '../lib/util';
 
 export const STATUS_TEXT: Record<OrderStatus, string> = {
   new: 'Received',
-  ready: 'Ready for pickup',
+  ready: 'Packed',
   picked_up: 'Picked up',
   shipped: 'Shipped',
   cancelled: 'Cancelled',
@@ -94,14 +94,15 @@ export function OrderDone() {
   }
   return (
     <div className="wrap page narrow-page">
-      <h1 className="h-display">Order #{order.number} is in</h1>
+      <p className="notice notice-ok">✓ Your order was placed successfully. Thank you!</p>
+      <h1 className="h-display">Order #{order.number}</h1>
       {order.fulfillment === 'pickup' ? (
         <p className="lead">
           We'll text {order.phone} when it's ready. Pick it up at {db.settings.address}, {db.settings.city}, and bring a photo ID showing you're 21 or older.
         </p>
       ) : (
         <p className="lead">
-          We'll email {order.email} when it ships to {order.address?.street}, {order.address?.city}. Someone 21 or older needs to sign for it.
+          It will ship to {order.address?.street}, {order.address?.city}, {order.address?.state} {order.address?.zip}. Someone 21 or older needs to show ID and sign for it.
         </p>
       )}
       <OrderItems order={order} />
@@ -112,7 +113,7 @@ export function OrderDone() {
         </p>
       )}
       <div className="btn-row">
-        <Link to="/" className="btn btn-primary">Back to the shop</Link>
+        <Link to="/" className="btn btn-primary">Back to home</Link>
         {session.customerId ? <Link to="/account" className="btn btn-ghost">See all your orders</Link> : <Link to="/account" className="btn btn-ghost">Create an account to track orders</Link>}
       </div>
     </div>
