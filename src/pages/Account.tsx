@@ -102,7 +102,7 @@ export function OrderDone() {
         </p>
       ) : (
         <p className="lead">
-          It will ship to {order.address?.street}, {order.address?.city}, {order.address?.state} {order.address?.zip}. Someone 21 or older needs to show ID and sign for it.
+          It will ship to {order.address?.street}, {order.address?.city}, {order.address?.state} {order.address?.zip}.
         </p>
       )}
       <OrderItems order={order} />

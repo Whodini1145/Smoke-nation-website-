@@ -130,7 +130,7 @@ export function AgeGate() {
         ) : (
           <>
             <h1 id="age-title">Are you 21 or older?</h1>
-            <p>You must be 21+ to view this site. Valid ID is required at delivery.</p>
+            <p>You must be 21+ to view this site. Valid ID is checked at checkout.</p>
             <div className="age-actions">
               <button type="button" className="btn btn-primary" onClick={() => updateSession({ ageOk: true })} autoFocus>
                 Yes, I'm 21 or older
@@ -186,7 +186,7 @@ export function Footer() {
         </div>
       </div>
       <p className="wrap footer-legal">
-        For adults 21 and older. Valid ID is checked at delivery. Nicotine is an addictive chemical.
+        For adults 21 and older. Valid ID is checked at checkout. Nicotine is an addictive chemical.
       </p>
     </footer>
   );

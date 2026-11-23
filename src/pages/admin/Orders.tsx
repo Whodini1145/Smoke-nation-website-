@@ -76,7 +76,7 @@ export default function OrdersTab() {
                     </p>
                   )}
                   <p className={`tag ${o.ageCheck === 'passed' ? 'tag-deal' : o.ageCheck === 'failed' ? 'tag-out' : 'tag-low'}`} style={{ justifySelf: 'start' }}>
-                    {AGE_CHECK_TEXT[o.ageCheck ?? 'not_connected']}. Ship with adult signature (21+) required.
+                    {AGE_CHECK_TEXT[o.ageCheck ?? 'not_connected']}. ID checked online at checkout.
                   </p>
                   {o.note && <p className="notice notice-quiet">Note: {o.note}</p>}
                   {o.payment ? (

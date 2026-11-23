@@ -223,7 +223,7 @@ export default function Checkout() {
             </label>
             <label className="check">
               <input type="checkbox" checked={ageOk} onChange={(e) => setAgeOk(e.target.checked)} />
-              <span>I'm 21 or older. Someone 21 or older will show a valid ID and sign for the delivery.</span>
+              <span>I'm 21 or older.</span>
             </label>
           </fieldset>
           {!me && (
