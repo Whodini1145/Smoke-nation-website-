@@ -155,7 +155,7 @@ export function createSeed(): DB {
     ],
     slides: [
       { id: 's-store', photo: storefront, caption: 'Order online, shipped to your door', link: '/about', linkLabel: 'Find the shop' },
-      { id: 's-flower', photo: flowerJars, caption: 'THCA flower in four tiers', link: '/shop/flower', linkLabel: 'Shop flower' },
+      { id: 's-flower', photo: flowerJars, caption: 'THCA flower in two tiers', link: '/shop/flower', linkLabel: 'Shop flower' },
       { id: 's-foger', photo: slideFoger, caption: 'Foger Switch Pro pods, 30K puffs', link: '/shop/vapes/foger-pods', linkLabel: 'Shop Foger' },
       { id: 's-pulse', photo: slidePulseX2, caption: 'Geek Bar Pulse X 2, 50K puffs', link: '/shop/vapes/gb-x2-50', linkLabel: 'Shop Geek Bar' },
       { id: 's-vapes', photo: vapeWall, caption: 'Foger and Geek Bar, every flavor we stock', link: '/shop/vapes', linkLabel: 'Shop vapes' },
