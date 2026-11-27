@@ -26,6 +26,10 @@ export default function Category() {
   const current = lines.find((l) => l.id === lineId);
   const hasDeals = category === 'vapes' && db.deals.some((d) => d.active && d.productIds.some((id) => inCategory.some((p) => p.id === id)));
 
+  // No best sellers picked for this section yet: open the first shelf instead of an empty page.
+  const hasBest = inCategory.some((p) => p.bestSeller);
+  if (lineId === 'best' && !hasBest && lines[0]) return <Navigate to={`/shop/${category}/${lines[0].id}`} replace />;
+
   let shown: Product[];
   let title: string;
   if (lineId === 'best') {
@@ -67,7 +71,7 @@ export default function Category() {
 
       <nav className="pills-bar" aria-label={`${CATEGORY_NAMES[category]} sections`}>
         <div className="wrap pills">
-          {pill('best', 'Best sellers')}
+          {hasBest && pill('best', 'Best sellers')}
           {hasDeals && pill('deals', 'Deals')}
           {category === 'flower'
             ? lines.map((l) => pill(l.id, l.name))

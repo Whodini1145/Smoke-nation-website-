@@ -154,7 +154,7 @@ export function createSeed(): DB {
       { id: 'deal-foger', name: 'Foger Pods 2 for $35', qty: 2, kind: 'bundle', value: 35, productIds: fogerPodIds, active: true },
     ],
     slides: [
-      { id: 's-store', photo: storefront, caption: 'Order online, shipped to your door', link: '/about', linkLabel: 'Find the shop' },
+      { id: 's-store', photo: storefront, caption: 'Order online, shipped to your door', link: '/shop/flower', linkLabel: 'Shop now' },
       { id: 's-flower', photo: flowerJars, caption: 'THCA flower in two tiers', link: '/shop/flower', linkLabel: 'Shop flower' },
       { id: 's-foger', photo: slideFoger, caption: 'Foger Switch Pro pods, 30K puffs', link: '/shop/vapes/foger-pods', linkLabel: 'Shop Foger' },
       { id: 's-pulse', photo: slidePulseX2, caption: 'Geek Bar Pulse X 2, 50K puffs', link: '/shop/vapes/gb-x2-50', linkLabel: 'Shop Geek Bar' },
@@ -218,7 +218,7 @@ export function createSeed(): DB {
       aboutBody: [
         'Smoke Nation started in 2022 with one idea from our owner, **Elvis Fernandes**: Frankston deserved a smoke shop that felt like a neighbor, not a gas-station counter. He painted the building red, white and blue, put two picnic tables out front, and filled the shelves with the stuff people were driving to Tyler to find.',
         'It is still a family operation. Elvis runs the shop, his cousin helps keep the shelves and this website stocked, and most days you will be talking to one of us. We learn names, we remember what you liked last time, and if you find a lower price somewhere else, bring the receipt and we will match it.',
-        'This site is the same shop, open later. Pick out your flower or your flavor, pay online, and grab it at the counter — or have it shipped where we can. Either way, it comes from the same jars and the same wall you would see if you walked in.',
+        'This site is the same shop, open later. Pick out your flower or your flavor, pay online, and we ship it to your door. It comes from the same jars and the same wall you would see if you walked in.',
       ].join('\n\n'),
     },
     orders: [],
