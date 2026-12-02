@@ -22,7 +22,7 @@
     --safe: 0.1875in;            /* bleed + 1/8" safe margin inside trim */
     --gold: linear-gradient(115deg, #8a6420 0%, #d9b45e 22%, #fff0b8 38%, #c99a3e 55%, #f1d488 74%, #9c7228 100%);
     --gold-flat: #d6b062;
-    --emerald: #2fa874;
+    --emerald: #4f9e66;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 3.5in; height: 2.25in; overflow: hidden; background: #090909; }
@@ -106,7 +106,7 @@ if (side === 'front') {
       <div class="name gold">${esc(p.get('name') || '')}</div>
       <div class="title">${esc(p.get('title') || '')}</div>
       <div class="rule"></div>
-      <div class="line"><span class="gold">${esc(p.get('phone') || '')}</span>${icon.phone}</div>
+      ${p.get('phone') ? `<div class="line"><span class="gold">${esc(p.get('phone'))}</span>${icon.phone}</div>` : ''}
       <div class="line"><span class="gold">${esc(p.get('web') || '')}</span>${icon.web}</div>
     </div>
     <div class="layer qrbox">

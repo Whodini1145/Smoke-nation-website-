@@ -92,11 +92,12 @@ for vi, (p0, p1, hw) in enumerate(veins):
     inside = np.clip((width - d + edge) / (2.0 * S), 0, 1)
     vein_field = np.maximum(vein_field, inside)
     # Gold seam just outside the emerald edge, only on some stretches.
-    on = (fbm(90 * S, 2, 40 + vi) > 0.15).astype(np.float32)
-    seam = np.exp(-(((d - edge) - width) / (3.2 * S)) ** 2) * on * (width > 4 * S)
+    on = np.clip((fbm(90 * S, 2, 40 + vi) + 0.55) / 0.3, 0, 1)
+    sw = (2.5 + 4.5 * np.clip(fbm(25 * S, 2, 45 + vi) * 0.5 + 0.5, 0, 1)) * S
+    seam = np.clip((sw * 0.6 - np.abs((d - edge) - width - sw * 0.3)) / (1.2 * S), 0, 1) * on * (width > 4 * S)
     # A thin gold crack running down the middle of the vein in places.
-    mid_on = (fbm(70 * S, 2, 50 + vi) > 0.55).astype(np.float32)
-    mid = np.exp(-((d + fbm(12 * S, 2, 60 + vi) * 10 * S) / (1.6 * S)) ** 2) * mid_on * (width > 18 * S)
+    mid_on = (fbm(70 * S, 2, 50 + vi) > 0.05).astype(np.float32)
+    mid = np.clip((1.6 * S - np.abs(d - width * 0.35 + fbm(45 * S, 2, 60 + vi) * 12 * S + fbm(3 * S, 1, 61 + vi) * 1.5 * S)) / (1.0 * S), 0, 1) * mid_on * (width > 18 * S)
     gold_field = np.maximum(gold_field, np.maximum(seam, mid))
 
 # --- Hairline cracks: random walks branching off the veins and drifting diagonally.
@@ -122,7 +123,7 @@ def crack(x, y, ang, length, width, depth, gold):
     lw = max(1, int(round(width)))
     (dg if gold else dr).line(pts, fill=255 if gold else int(150 + 105 * rng.random()), width=lw)
 
-n_hair = 26 if layout == 'front' else 18
+n_hair = 46 if layout == 'front' else 28
 for i in range(n_hair):
     if starts and rng.random() < 0.8:
         x, y = starts[rng.integers(len(starts))]
@@ -130,7 +131,7 @@ for i in range(n_hair):
         x, y = rng.uniform(0, W), rng.uniform(0, H)
     base = rng.choice([0.55, -2.6, 0.55 + np.pi / 2, -0.9])  # mostly diagonal
     crack(x, y, base + rng.normal(0, 0.3), rng.uniform(150, 650) * S,
-          rng.uniform(1.0, 2.0) * S, 0, rng.random() < 0.12)
+          rng.uniform(1.0, 2.2) * S, 0, rng.random() < 0.3)
 
 hair_a = np.asarray(hair).astype(np.float32) / 255
 hair_a = ndimage.gaussian_filter(hair_a, 0.5 * S)
@@ -171,17 +172,17 @@ base = np.full((H, W, 3), 0.035, np.float32) + (cloud * 0.006)[..., None]
 
 # Emerald stone: layered, banded malachite-like greens, darker and lighter.
 # Layers run parallel to the crack (like malachite), broken up by noise.
-lay = dmin / (10 * S) + fbm(70 * S, 3, 80) * 1.6 + fbm(10 * S, 2, 83) * 0.25
-band = np.abs(np.sin(lay)) ** 0.7
-et = 0.4 * band + 0.4 * np.clip(fbm(45 * S, 4, 81) * 0.3 + 0.5, 0, 1) + 0.2 * np.clip(fbm(3 * S, 2, 82) * 0.3 + 0.5, 0, 1)
-emer = ramp(et * 0.92, [(0.0, (1, 20, 13)), (0.35, (3, 56, 35)), (0.6, (8, 98, 60)),
-                 (0.8, (24, 138, 86)), (1.0, (84, 190, 136))])
+lay = dmin / (6 * S) + fbm(28 * S, 3, 80) * 5.0 + fbm(5 * S, 2, 83) * 0.5
+band = np.abs(np.sin(lay)) ** 1.2
+et = 0.22 * band + 0.58 * np.clip(fbm(30 * S, 4, 81) * 0.38 + 0.5, 0, 1) + 0.2 * np.clip(fbm(3 * S, 2, 82) * 0.3 + 0.5, 0, 1)
+emer = ramp(et * 0.92, [(0.0, (1, 20, 9)), (0.3, (5, 40, 19)), (0.55, (14, 64, 32)),
+                 (0.75, (30, 90, 48)), (0.92, (70, 134, 88)), (1.0, (112, 176, 128))])
 # Darken towards the edges of the vein so it reads as stone set in black.
 core = ndimage.gaussian_filter(vein_field, 6 * S)
 emer *= (0.55 + 0.45 * core)[..., None]
 
 # Faint green tint on hairlines (green and black kept separate: no glow).
-hair_col = np.array([0.05, 0.36, 0.22], np.float32)
+hair_col = np.array([0.11, 0.42, 0.2], np.float32)
 
 def gold_col(t):
     return ramp(t, [(0.0, (96, 66, 20)), (0.4, (176, 132, 52)), (0.75, (226, 188, 100)), (1.0, (255, 236, 170))])

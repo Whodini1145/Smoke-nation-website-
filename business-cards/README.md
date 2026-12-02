@@ -1,7 +1,7 @@
 # Smoke Nation business cards
 
 Black marble PVC cards (CR80, 3.375 x 2.125 in, rounded corners), front and back,
-for Elvis Fernandes (Owner) and Adam Woodson (Store Manager).
+for Elvis Fernandes (CEO) and Adam Woodson (Store Manager). Leave "phone" empty in `people.json` to hide the phone line.
 
 - `preview.png`: what the finished cards look like.
 - `finish-layers-preview.png`: which parts get gold foil, raised spot UV and raised print.
