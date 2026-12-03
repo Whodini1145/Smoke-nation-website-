@@ -33,7 +33,11 @@ const defs = `
 <filter id="emboss" x="-5%" y="-10%" width="110%" height="130%">
   <feDropShadow dx="0" dy=".9" stdDeviation=".7" flood-color="#000" flood-opacity=".85"/></filter>
 <filter id="soft" x="-5%" y="-10%" width="110%" height="130%">
-  <feDropShadow dx="0" dy=".5" stdDeviation=".9" flood-color="#000" flood-opacity=".9"/></filter>`;
+  <feDropShadow dx="0" dy=".5" stdDeviation=".9" flood-color="#000" flood-opacity=".9"/></filter>
+<filter id="pop" x="-5%" y="-20%" width="110%" height="140%">
+  <feMorphology in="SourceAlpha" operator="dilate" radius=".45" result="d"/><feGaussianBlur in="d" stdDeviation="1.1" result="b"/>
+  <feFlood flood-color="#000" flood-opacity=".95"/><feComposite in2="b" operator="in" result="h"/>
+  <feMerge><feMergeNode in="h"/><feMergeNode in="h"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
 
 const frame = (inset) => `
 <rect x="${inset}" y="${inset}" width="${W - 2 * inset}" height="${H - 2 * inset}" fill="none" stroke="url(#goldH)" stroke-width="1.6"/>
@@ -105,18 +109,18 @@ async function back() {
   const box = 52, qx = W - inset - 10 - box, qy = 113;
   const pad = 4, scale = (box - 2 * pad) / n;
   const rows = [['globe', 'smokenationtx.com'], ['phone', '(903) 646-6758'], ['mail', 'smokenation420wp@gmail.com']];
-  const rowY = [126, 144, 162];
+  const rowY = [125, 145, 165];
   return `
 ${emerald()}
 ${frame(inset)}
 <g filter="url(#emboss)" text-anchor="middle" fill="url(#gold)">
   <text x="${W / 2}" y="68" font-family="Cinzel" font-weight="900" font-size="24" letter-spacing="1.5">SMOKE NATION</text>
 </g>
-<text x="${W / 2}" y="86" text-anchor="middle" font-family="Playfair Display" font-style="italic" font-weight="700" font-size="12" fill="url(#gold)" filter="url(#soft)">Smoke Better, Live Better</text>
-<rect x="${W / 2 - 26}" y="95" width="52" height=".8" fill="url(#goldH)"/>
+<text x="${W / 2}" y="88" text-anchor="middle" font-family="Playfair Display" font-style="italic" font-weight="700" font-size="14" fill="url(#gold)" filter="url(#pop)">Smoke Better, Live Better</text>
+<rect x="${W / 2 - 26}" y="98" width="52" height=".8" fill="url(#goldH)"/>
 ${rows.map(([ic, txt], i) => `
-<g transform="translate(${inset + 18},${rowY[i]})" filter="url(#soft)">${icon[ic]}</g>
-<text x="${inset + 29}" y="${rowY[i] + 3.6}" font-family="Montserrat" font-weight="600" font-size="9.6" fill="url(#gold)" filter="url(#soft)">${txt}</text>`).join('')}
+<g transform="translate(${inset + 18},${rowY[i]}) scale(1.2)" filter="url(#pop)">${icon[ic]}</g>
+<text x="${inset + 30}" y="${rowY[i] + 4.2}" font-family="Montserrat" font-weight="700" font-size="11.5" fill="url(#gold)" stroke="#f3d98a" stroke-width=".15" filter="url(#pop)">${txt}</text>`).join('')}
 <rect x="${qx - 1.2}" y="${qy - 1.2}" width="${box + 2.4}" height="${box + 2.4}" rx="4.5" fill="url(#gold)" filter="url(#soft)"/>
 <rect x="${qx}" y="${qy}" width="${box}" height="${box}" rx="3.6" fill="#fff"/>
 <path transform="translate(${qx + pad},${qy + pad}) scale(${scale})" d="${mods}" fill="#0a0a0a" shape-rendering="crispEdges"/>`;
@@ -125,13 +129,13 @@ ${rows.map(([ic, txt], i) => `
 const css = `
 @font-face{font-family:Cinzel;font-weight:900;src:url(${font('cinzel', 'cinzel-latin-900-normal.woff2')})}
 @font-face{font-family:'Playfair Display';font-style:italic;font-weight:700;src:url(${font('playfair-display', 'playfair-display-latin-700-italic.woff2')})}
-@font-face{font-family:Montserrat;font-weight:600;src:url(${font('montserrat', 'montserrat-latin-600-normal.woff2')})}
+@font-face{font-family:Montserrat;font-weight:700;src:url(${font('montserrat', 'montserrat-latin-700-normal.woff2')})}
 @page{size:3.75in 2.25in;margin:0}html,body{margin:0;background:#000}svg{display:block;width:3.75in;height:2.25in}`;
 const page = (body) => `<!doctype html><html><head><style>${css}</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><defs>${defs}</defs>${body}</svg></body></html>`;
 
 const browser = await chromium.launch();
 const pg = await browser.newPage({ viewport: { width: 360, height: 216 }, deviceScaleFactor: 2250 / 360 }); // 3.75in*96=360 css px -> 600 dpi
-const cards = { 'front': front('A'), 'front-alt': front('B'), 'back': await back() };
+const cards = { 'front': front('A'), 'back': await back() };
 for (const [name, body] of Object.entries(cards)) {
   await pg.setContent(page(body)); await pg.evaluate(() => document.fonts.ready);
   await pg.screenshot({ path: `${out}/${name}-print-600dpi.png` });
@@ -140,7 +144,7 @@ for (const [name, body] of Object.entries(cards)) {
 // preview: both sides trimmed, side by side, at 2x
 const prev = await browser.newPage({ viewport: { width: 1400, height: 520 }, deviceScaleFactor: 2 });
 const trimmed = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${B} ${B} ${W - 2 * B} ${H - 2 * B}" style="width:630px;height:360px;border-radius:14px;box-shadow:0 10px 40px #000"><defs>${defs}</defs>${body}</svg>`;
-for (const [name, f] of [['preview', front('A')], ['preview-alt', front('B')]]) {
+for (const [name, f] of [['preview', front('A')]]) {
   await prev.setContent(`<!doctype html><html><head><style>${css} svg{width:630px;height:360px}</style></head><body style="background:#111;display:flex;gap:60px;justify-content:center;align-items:center;height:520px;margin:0">${trimmed(f)}${trimmed(cards.back)}</body></html>`);
   await prev.evaluate(() => document.fonts.ready);
   await prev.screenshot({ path: `${out}/${name}.png` });
