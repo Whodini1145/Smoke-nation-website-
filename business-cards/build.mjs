@@ -71,28 +71,35 @@ ${bars}
 }
 
 function emerald() {
+  // vivid emerald: small facets, deep saturated greens, bright glints
   const pts = [];
-  for (let i = 0; i < 260; i++) pts.push([rnd() * (W + 40) - 20, rnd() * (H + 40) - 20]);
+  for (let i = 0; i < 700; i++) pts.push([rnd() * (W + 40) - 20, rnd() * (H + 40) - 20]);
   const d = Delaunay.from(pts);
-  const t = d.triangles; let s = '';
+  const t = d.triangles; let s = '', hi = '';
   for (let i = 0; i < t.length; i += 3) {
     const [a, b, c] = [pts[t[i]], pts[t[i + 1]], pts[t[i + 2]]];
     const cx = (a[0] + b[0] + c[0]) / 3, cy = (a[1] + b[1] + c[1]) / 3;
-    const wave = .5 + .5 * Math.sin(cx * .03 + cy * .05) * Math.cos(cx * .017 - cy * .02);
-    const L = 10 + 40 * Math.pow(rnd(), 1.4) * (.45 + wave);
-    const hue = 140 + rnd() * 12, sat = 70 + rnd() * 20;
-    s += `<path d="M${a}L${b}L${c}Z" fill="hsl(${hue},${sat}%,${L}%)" stroke="hsl(${hue},${sat}%,${L}%)" stroke-width=".35" stroke-linejoin="round"/>`;
-    if (rnd() < .18) s += `<path d="M${a}L${b}L${c}Z" fill="none" stroke="hsl(145,90%,${55 + rnd() * 20}%)" stroke-width=".25" opacity=".35"/>`;
+    const wave = .5 + .5 * Math.sin(cx * .045 + cy * .06) * Math.cos(cx * .021 - cy * .033);
+    const r = rnd();
+    const L = r > .88 ? 36 + 30 * rnd() : 3 + 24 * Math.pow(rnd(), 1.5) * (.45 + wave);
+    const hue = 124 + rnd() * 20, sat = 92 + rnd() * 8;
+    const id = 'f' + i;
+    // each facet gets a light-to-dark gradient so it reads as cut glass
+    const ang = rnd();
+    s += `<linearGradient id="${id}" x1="${ang}" y1="0" x2="${1 - ang}" y2="1"><stop offset="0" stop-color="hsl(${hue},${sat}%,${Math.min(L * 1.6 + 6, 80)}%)"/><stop offset="1" stop-color="hsl(${hue},${sat}%,${L * .6}%)"/></linearGradient>`;
+    s += `<path d="M${a}L${b}L${c}Z" fill="url(#${id})" stroke="hsl(${hue},${sat}%,${L * .8}%)" stroke-width=".3" stroke-linejoin="round"/>`;
+    if (rnd() < .3) hi += `<path d="M${a}L${b}" stroke="hsl(140,100%,${60 + rnd() * 25}%)" stroke-width="${.2 + rnd() * .3}" opacity="${.3 + rnd() * .5}"/>`;
   }
   let sp = '';
-  for (let i = 0; i < 9; i++) {
-    const x = rnd() * W, y = rnd() * H, r = 10 + rnd() * 18;
+  for (let i = 0; i < 28; i++) {
+    const x = rnd() * W, y = rnd() * H, r = 4 + rnd() * 14;
     sp += `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#spark)"/>`;
+    if (rnd() < .2) { const k = r * .7; sp += `<path d="M${x - k} ${y}L${x + k} ${y}M${x} ${y - k}L${x} ${y + k}" stroke="#eafff0" stroke-width=".3" opacity=".55"/>`; }
   }
   return `
-<radialGradient id="spark"><stop offset="0" stop-color="#e6fff0" stop-opacity=".8"/><stop offset=".25" stop-color="#3fe07a" stop-opacity=".25"/><stop offset="1" stop-color="#0a4" stop-opacity="0"/></radialGradient>
-<radialGradient id="dark" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#000" stop-opacity=".15"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>
-${s}<g style="mix-blend-mode:screen">${sp}</g>
+<radialGradient id="spark"><stop offset="0" stop-color="#f0fff4" stop-opacity=".95"/><stop offset=".2" stop-color="#5dff8f" stop-opacity=".45"/><stop offset="1" stop-color="#0c6" stop-opacity="0"/></radialGradient>
+<radialGradient id="dark" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
+${s}<g style="mix-blend-mode:screen">${hi}${sp}</g>
 <rect width="${W}" height="${H}" fill="url(#dark)"/>`;
 }
 
@@ -113,7 +120,7 @@ async function back() {
   return `
 ${emerald()}
 ${frame(inset)}
-<g filter="url(#emboss)" text-anchor="middle" fill="url(#gold)">
+<g filter="url(#pop)" text-anchor="middle" fill="url(#gold)">
   <text x="${W / 2}" y="68" font-family="Cinzel" font-weight="900" font-size="24" letter-spacing="1.5">SMOKE NATION</text>
 </g>
 <text x="${W / 2}" y="88" text-anchor="middle" font-family="Playfair Display" font-style="italic" font-weight="700" font-size="14" fill="url(#gold)" filter="url(#pop)">Smoke Better, Live Better</text>
