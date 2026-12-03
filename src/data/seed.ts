@@ -217,7 +217,7 @@ export function createSeed(): DB {
       aboutTitle: 'A family shop on Pine Street',
       aboutBody: [
         'Smoke Nation started in 2022 with one idea from our owner, **Elvis Fernandes**: Frankston deserved a smoke shop that felt like a neighbor, not a gas-station counter. He painted the building red, white and blue, put two picnic tables out front, and filled the shelves with the stuff people were driving to Tyler to find.',
-        'It is still a family operation. Elvis runs the shop. His cousin keeps the shelves stocked, and he also built this website and keeps it running. Most days you will be talking to one of us. We learn names, we remember what you liked last time, and if you find a lower price somewhere else, bring the receipt and we will match it.',
+        'It is still a family operation. Elvis runs the shop. His cousin keeps the shelves stocked, built this website, and keeps it running. Most days you will be talking to one of us. We learn names, we remember what you liked last time, and if you find a lower price somewhere else, bring the receipt and we will match it.',
         'This site is the same shop, open later. Pick out your flower or your flavor, pay online, and we ship it to your door. It comes from the same jars and the same wall you would see if you walked in.',
       ].join('\n\n'),
     },
