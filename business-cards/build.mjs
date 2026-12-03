@@ -73,7 +73,7 @@ ${bars}
 function emerald() {
   // vivid emerald: small facets, deep saturated greens, bright glints
   const pts = [];
-  for (let i = 0; i < 700; i++) pts.push([rnd() * (W + 40) - 20, rnd() * (H + 40) - 20]);
+  for (let i = 0; i < 240; i++) pts.push([rnd() * (W + 40) - 20, rnd() * (H + 40) - 20]);
   const d = Delaunay.from(pts);
   const t = d.triangles; let s = '', hi = '';
   for (let i = 0; i < t.length; i += 3) {
@@ -87,8 +87,8 @@ function emerald() {
     // each facet gets a light-to-dark gradient so it reads as cut glass
     const ang = rnd();
     s += `<linearGradient id="${id}" x1="${ang}" y1="0" x2="${1 - ang}" y2="1"><stop offset="0" stop-color="hsl(${hue},${sat}%,${Math.min(L * 1.6 + 6, 80)}%)"/><stop offset="1" stop-color="hsl(${hue},${sat}%,${L * .6}%)"/></linearGradient>`;
-    s += `<path d="M${a}L${b}L${c}Z" fill="url(#${id})" stroke="hsl(${hue},${sat}%,${L * .8}%)" stroke-width=".3" stroke-linejoin="round"/>`;
-    if (rnd() < .3) hi += `<path d="M${a}L${b}" stroke="hsl(140,100%,${60 + rnd() * 25}%)" stroke-width="${.2 + rnd() * .3}" opacity="${.3 + rnd() * .5}"/>`;
+    s += `<path d="M${a}L${b}L${c}Z" fill="url(#${id})" stroke="url(#${id})" stroke-width=".5" stroke-linejoin="round"/>`;
+    if (rnd() < .07) hi += `<path d="M${a}L${b}" stroke="hsl(140,100%,${60 + rnd() * 25}%)" stroke-width=".25" opacity="${.15 + rnd() * .25}"/>`;
   }
   let sp = '';
   for (let i = 0; i < 28; i++) {
