@@ -168,18 +168,3 @@ export const placeOrder = onCall({ secrets: [TRANSACTION_KEY, AGECHECKER_SECRET,
   logger.info('order paid', { id, number: paid.number, total: paid.total, test: result.test });
   return { order: paid };
 });
-
-// TEMPORARY: sends one sample "new order" email to the shop's own inbox to prove Gmail works.
-// Takes no input and can only email the shop. Remove after the test.
-import { onRequest } from 'firebase-functions/v2/https';
-import { SHOP_EMAIL as _SHOP } from './email';
-export const emailSelfTest = onRequest({ secrets: [GMAIL_APP_PASSWORD], maxInstances: 1 }, async (_req, res) => {
-  const sample: Order = {
-    id: 'test', number: 100000, createdAt: Date.now(), name: 'Test Customer', email: _SHOP, phone: '(903) 646-6758', fulfillment: 'ship',
-    address: { street: '420 Pine St', city: 'Frankston', state: 'TX', zip: '75763' },
-    items: [{ productId: 'f-1', name: 'High Roller', lineName: 'Top Tier Exotics', size: '3.5g', qty: 1, unitPrice: 30 }],
-    subtotal: 30, dealSavings: 0, dealNames: [], shipping: 10, cardFee: 0, tax: 2.48, total: 42.48, status: 'new', ageCheck: 'passed', note: 'TEST EMAIL - not a real order',
-  };
-  const shop = { address: '420 Pine St', city: 'Frankston, TX 75763', phone: '(903) 646-6758', email: _SHOP };
-  res.json({ results: await sendOrderEmails(sample, shop, GMAIL_APP_PASSWORD.value()) });
-});
