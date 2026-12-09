@@ -91,7 +91,7 @@ export default function OrdersTab() {
                   {o.payment && !o.payment.test && <p className="fine">Cancelling here puts the stock back but does not refund the card. Refund it in Authorize.Net.</p>}
                 </div>
                 <OrderItems order={o} />
-                <OrderTotals order={o} />
+                <OrderTotals order={o} staff />
                 <label>
                   <span className="field-label">Status</span>
                   <select value={o.status} onChange={(e) => changeStatus(o.id, e.target.value as OrderStatus)}>

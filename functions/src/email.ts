@@ -28,11 +28,13 @@ function itemRows(o: Order) {
     .join('');
 }
 
-function totalRows(o: Order) {
+function totalRows(o: Order, staff = false) {
+  const fee = o.idCheckFee ?? 0;
+  const ship = staff ? o.shipping : o.shipping + fee;
   const rows: [string, string][] = [['Subtotal', money(o.subtotal)]];
   if (o.dealSavings > 0) rows.push([`Deals${o.dealNames.length ? ` (${esc(o.dealNames.join(', '))})` : ''}`, `−${money(o.dealSavings)}`]);
-  rows.push(['Shipping', o.shipping > 0 ? money(o.shipping) : 'Free']);
-  if ((o.idCheckFee ?? 0) > 0) rows.push(['ID verification', money(o.idCheckFee!)]);
+  rows.push(['Shipping', ship > 0 ? money(ship) : 'Free']);
+  if (staff && fee > 0) rows.push(['Service fee (ID check)', money(fee)]);
   if (o.cardFee > 0) rows.push(['Card fee', money(o.cardFee)]);
   rows.push(['Sales tax', money(o.tax)]);
   return (
@@ -95,7 +97,7 @@ export function shopEmail(o: Order, shop: Shop) {
       <div style="font-size:17px;line-height:1.45;font-weight:bold">${addressLines(o).map(esc).join('<br>')}</div>
     </div>
     <table style="width:100%;border-collapse:collapse;font-size:15px">${itemRows(o)}</table>
-    <table style="width:100%;border-collapse:collapse;font-size:15px;margin-top:10px">${totalRows(o)}</table>
+    <table style="width:100%;border-collapse:collapse;font-size:15px;margin-top:10px">${totalRows(o, true)}</table>
     ${o.note ? `<p style="background:#fff7df;border:1px solid #f3dc9b;border-radius:8px;padding:10px;margin:16px 0 0"><b>Customer note:</b> ${esc(o.note)}</p>` : ''}
     <p style="color:#555;font-size:14px;margin:16px 0 0">${pay}<br>ID check: ${o.ageCheck === 'passed' ? 'passed (AgeChecker)' : esc(o.ageCheck ?? 'none')}</p>
     <p style="margin:16px 0 0"><a href="https://smokenationtx.com/admin" style="color:${GREEN}">Open Staff → Orders</a></p>`;

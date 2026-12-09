@@ -53,14 +53,17 @@ export function OrderItems({ order, buyAgain }: { order: Order; buyAgain?: boole
   );
 }
 
-export function OrderTotals({ order }: { order: Order }) {
+/** Customers see the ID check fee inside Shipping (owner's choice); staff see it as its own line. */
+export function OrderTotals({ order, staff }: { order: Order; staff?: boolean }) {
+  const fee = order.idCheckFee ?? 0;
+  const shipShown = staff ? order.shipping : order.shipping + fee;
   return (
     <dl className="summary">
       <div><dt>Subtotal</dt><dd>{money2(order.subtotal)}</dd></div>
       {order.dealSavings > 0 && <div className="summary-deal"><dt>{order.dealNames.join(', ')}</dt><dd>−{money2(order.dealSavings)}</dd></div>}
-      {order.fulfillment === 'ship' && <div><dt>Shipping</dt><dd>{order.shipping ? money2(order.shipping) : 'Free'}</dd></div>}
+      {order.fulfillment === 'ship' && <div><dt>Shipping</dt><dd>{shipShown ? money2(shipShown) : 'Free'}</dd></div>}
       <div><dt>Sales tax</dt><dd>{money2(order.tax)}</dd></div>
-      {(order.idCheckFee ?? 0) > 0 && <div><dt>ID verification</dt><dd>{money2(order.idCheckFee!)}</dd></div>}
+      {staff && fee > 0 && <div><dt>Service fee (ID check)</dt><dd>{money2(fee)}</dd></div>}
       {order.cardFee > 0 && <div><dt>Card processing</dt><dd>{money2(order.cardFee)}</dd></div>}
       <div className="summary-total"><dt>Total</dt><dd>{money2(order.total)}</dd></div>
     </dl>

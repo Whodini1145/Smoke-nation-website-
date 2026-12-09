@@ -161,8 +161,8 @@ export default function Checkout() {
               <legend className="h-section">Ship to</legend>
               <p className="fine">
                 {db.settings.freeShippingOver > 0
-                  ? `Shipping is ${money(db.settings.shippingFee)}, free over ${money(db.settings.freeShippingOver)}.`
-                  : `Shipping is ${money(db.settings.shippingFee)} flat rate.`}
+                  ? `Shipping is ${money2(db.settings.shippingFee + (db.settings.idCheckFee ?? 0))}, ${(db.settings.idCheckFee ?? 0) > 0 ? 'less' : 'free'} over ${money(db.settings.freeShippingOver)}.`
+                  : `Shipping is ${money2(db.settings.shippingFee + (db.settings.idCheckFee ?? 0))} flat rate.`}
               </p>
               <label>
                 Street address
