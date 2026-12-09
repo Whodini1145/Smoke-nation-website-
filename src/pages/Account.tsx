@@ -60,6 +60,7 @@ export function OrderTotals({ order }: { order: Order }) {
       {order.dealSavings > 0 && <div className="summary-deal"><dt>{order.dealNames.join(', ')}</dt><dd>−{money2(order.dealSavings)}</dd></div>}
       {order.fulfillment === 'ship' && <div><dt>Shipping</dt><dd>{order.shipping ? money2(order.shipping) : 'Free'}</dd></div>}
       <div><dt>Sales tax</dt><dd>{money2(order.tax)}</dd></div>
+      {(order.idCheckFee ?? 0) > 0 && <div><dt>ID verification</dt><dd>{money2(order.idCheckFee!)}</dd></div>}
       {order.cardFee > 0 && <div><dt>Card processing</dt><dd>{money2(order.cardFee)}</dd></div>}
       <div className="summary-total"><dt>Total</dt><dd>{money2(order.total)}</dd></div>
     </dl>

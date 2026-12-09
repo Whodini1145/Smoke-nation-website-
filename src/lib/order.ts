@@ -110,6 +110,7 @@ export function buildOrder(req: CheckoutRequest, data: ShopData, opts: { id: str
     dealNames: t.deals.map((d) => `${d.name}${d.times > 1 ? ` ×${d.times}` : ''}`),
     shipping: t.shipping,
     cardFee: t.cardFee,
+    ...(t.idCheckFee > 0 ? { idCheckFee: t.idCheckFee } : {}),
     tax: t.tax,
     total: t.total,
     status: 'new',

@@ -119,6 +119,7 @@ export default function SettingsTab() {
         <div className="settings-grid">
           <NumberField label="Sales tax" value={s.taxRate} suffix="%" onChange={(taxRate) => set({ taxRate })} />
           <NumberField label="Card processing fee (0 for none)" value={s.cardFeePercent} suffix="%" onChange={(cardFeePercent) => set({ cardFeePercent })} />
+          <MoneyInput label="ID verification fee per order (blank for none)" value={s.idCheckFee || undefined} onChange={(v) => set({ idCheckFee: v ?? 0 })} />
           <MoneyInput label="Shipping cost" value={s.shippingFee} onChange={(v) => set({ shippingFee: v ?? 0 })} />
           <MoneyInput label="Free shipping over (blank for never)" value={s.freeShippingOver || undefined} onChange={(v) => set({ freeShippingOver: v ?? 0 })} />
           <MoneyInput label="Minimum order (blank for none)" value={s.minOrder || undefined} onChange={(v) => set({ minOrder: v ?? 0 })} />

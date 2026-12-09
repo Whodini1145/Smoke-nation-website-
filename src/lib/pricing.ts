@@ -141,6 +141,7 @@ export interface CartTotals {
   deals: DealApplication[];
   shipping: number;
   cardFee: number;
+  idCheckFee: number;
   tax: number;
   total: number;
   shippingBlockedBy: string[];
@@ -187,7 +188,8 @@ export function priceCart(cart: CartLine[], db: Pick<DB, 'products' | 'lines' | 
   const freeShip = settings.freeShippingOver > 0 && merchandise >= settings.freeShippingOver;
   const shipping = fulfillment === 'ship' && lines.length ? (freeShip ? 0 : settings.shippingFee) : 0;
   const tax = round2((merchandise * settings.taxRate) / 100);
-  const beforeFee = merchandise + shipping + tax;
+  const idCheckFee = lines.length ? round2(Math.max(0, settings.idCheckFee ?? 0)) : 0;
+  const beforeFee = merchandise + shipping + tax + idCheckFee;
   const cardFee = round2((beforeFee * settings.cardFeePercent) / 100);
   const total = round2(beforeFee + cardFee);
 
@@ -199,6 +201,7 @@ export function priceCart(cart: CartLine[], db: Pick<DB, 'products' | 'lines' | 
     deals,
     shipping,
     cardFee,
+    idCheckFee,
     tax,
     total,
     shippingBlockedBy,

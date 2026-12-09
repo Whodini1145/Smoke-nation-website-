@@ -32,6 +32,7 @@ function totalRows(o: Order) {
   const rows: [string, string][] = [['Subtotal', money(o.subtotal)]];
   if (o.dealSavings > 0) rows.push([`Deals${o.dealNames.length ? ` (${esc(o.dealNames.join(', '))})` : ''}`, `−${money(o.dealSavings)}`]);
   rows.push(['Shipping', o.shipping > 0 ? money(o.shipping) : 'Free']);
+  if ((o.idCheckFee ?? 0) > 0) rows.push(['ID verification', money(o.idCheckFee!)]);
   if (o.cardFee > 0) rows.push(['Card fee', money(o.cardFee)]);
   rows.push(['Sales tax', money(o.tax)]);
   return (

@@ -46,6 +46,12 @@ export function Summary({ t, showShipping }: { t: CartTotals; showShipping?: boo
         <dt>Sales tax</dt>
         <dd>{money2(t.tax)}</dd>
       </div>
+      {t.idCheckFee > 0 && (
+        <div>
+          <dt>ID verification</dt>
+          <dd>{money2(t.idCheckFee)}</dd>
+        </div>
+      )}
       {t.cardFee > 0 && (
         <div>
           <dt>Card processing</dt>

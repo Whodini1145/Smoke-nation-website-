@@ -104,6 +104,8 @@ export interface StoreHours {
 export interface Settings {
   taxRate: number; // percent
   cardFeePercent: number; // percent, 0 = none
+  /** Online ID check fee added to each order (covers the AgeChecker per-check cost). 0 or missing = none. */
+  idCheckFee?: number;
   shippingFee: number;
   freeShippingOver: number; // 0 = never free
   minOrder: number; // 0 = none
@@ -159,6 +161,7 @@ export interface Order {
   dealNames: string[];
   shipping: number;
   cardFee: number;
+  idCheckFee?: number;
   tax: number;
   total: number;
   status: OrderStatus;

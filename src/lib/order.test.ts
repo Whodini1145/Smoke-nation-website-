@@ -67,6 +67,12 @@ describe('buildOrder', () => {
     const r = buildOrder(flowerShip, data, opts);
     expect(r.ok && r.order).toMatchObject({ shipping: 10, address: { state: 'TX' }, total: 42.48 });
   });
+  it('adds the ID verification fee when set', () => {
+    const withFee = { ...data, settings: { ...settings, idCheckFee: 0.5 } };
+    const r = buildOrder(req(), withFee, opts);
+    expect(r.ok && r.order).toMatchObject({ idCheckFee: 0.5, tax: 2.89, total: 48.39 });
+    expect(buildOrder(req(), data, opts)).not.toHaveProperty('order.idCheckFee');
+  });
   it('needs name, email and phone', () => {
     expect(buildOrder(req({ name: ' ' }), data, opts).ok).toBe(false);
     expect(buildOrder(req({ email: 'nope' }), data, opts).ok).toBe(false);
