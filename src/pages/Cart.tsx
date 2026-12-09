@@ -134,7 +134,7 @@ export default function Cart() {
                 <TagIcon size={16} /> {n}
               </p>
             ))}
-            <Summary t={t} />
+            <Summary t={t} showShipping />
             {t.shippingBlockedBy.length > 0 && <p className="notice">{t.shippingBlockedBy.join(' and ')} can't be shipped. Remove them to check out.</p>}
             <Link to="/checkout" className={`btn btn-primary btn-block${t.lines.length ? '' : ' is-disabled'}`} aria-disabled={!t.lines.length}>
               Check out
